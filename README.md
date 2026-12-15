@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Berita Kini
 
-## Getting Started
+Portal berita Indonesia hasil penerapan desain Figma "Berita Kini" — technical test SEAL Magang Batch 1 2027. Dibangun dengan Next.js App Router + Tailwind CSS, JavaScript murni (tanpa TypeScript), dan data dari API berita publik.
 
-First, run the development server:
+## Menjalankan Proyek
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Build produksi:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Fitur
 
-To learn more about Next.js, take a look at the following resources:
+**Halaman Beranda**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Hero headline dengan carousel manual (5 berita terbaru bergambar).
+- Berita Terpopuler — 3 berita dari kategori berbeda, penomoran 1–3.
+- Rekomendasi Untuk Anda — grid 8 artikel, pencarian (`?q=`), filter kategori (`?kategori=`), dan paginasi server-rendered.
+- Banner promosi carousel 3 slide.
+- Header sticky: putih 104px → biru 80px saat scroll, menu kategori 8 kategori di desktop dan mobile.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Halaman Detail Berita** (`/berita/[id]`)
 
-## Deploy on Vercel
+- Breadcrumb Beranda › Kategori › Detail.
+- Judul, meta kategori/tanggal, gambar 16:9 beserta kredit sumber.
+- Ringkasan dari API + tombol "Baca artikel lengkap di {sumber}" menuju tautan asli (tanpa scraping).
+- Komentar tersimpan di `localStorage` (balasan 1 tingkat, batas 50 karakter, paginasi lokal).
+- Berita Terkait dan sidebar Berita Terpopuler.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Lainnya**
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Newsletter dengan validasi email + status sukses (tanpa backend).
+- Halaman 404 dan error boundary.
+- Responsif: 1440px desktop hingga 390px mobile.
+
+## Sumber Data
+
+[berita-indo-api-next.vercel.app](https://github.com/febbyadiatma/berita-indonesia-api) — 3 sumber, 21 endpoint topik diambil paralel, dinormalisasi, didedupe per tautan, diurutkan per tanggal:
+
+| Sumber        | Endpoint                                                                   |
+| ------------- | -------------------------------------------------------------------------- |
+| CNN Indonesia | 7 topik kategori (nasional … gaya-hidup)                                    |
+| CNBC Indonesia | news, market, entrepreneur, syariah, tech, lifestyle                      |
+| Antara News   | politik, hukum, ekonomi, olahraga, dunia, hiburan, lifestyle, tekno        |
+
+ID artikel = SHA-1 base64url dari tautan sumber. Gambar dibatasi ke host terpercaya (detik, antaranews, cnnindonesia, cnbcindonesia, dll.) dengan fallback placeholder bila gagal.
+
+Data di-cache 5 menit (`use cache` + `cacheLife`) sehingga build dan halaman detail tidak membebani API.
+
+## Struktur
+
+```
+app/
+  page.js              # Beranda (hero, populer, rekomendasi, banner)
+  berita/[id]/page.js  # Detail berita
+  not-found.js         # 404
+  error.js             # Error boundary
+  layout.js            # Shell: font, header, footer
+components/            # 14 komponen UI
+lib/
+  news.js              # Fetch, normalisasi, dedupe, seleksi konten
+  categories.js        # 8 kategori kanonik
+  format.js            # Format tanggal Indonesia
+design-figma/          # Referensi desain (jangan diubah)
+```
+
+## Deploy
+
+Proyek ini dideploy ke Vercel. Deploy manual: `npx vercel --prod`.
